@@ -17,26 +17,32 @@ const MAX_CUSTOM_ROOMS = 20;
 const TICK = 0.05;
 
 /* ---------- Dữ liệu thế giới (tạo từ public/index.html bằng build.py, đừng sửa tay) ---------- */
-const WW=8400,WH=2200;
+const WW=11200,WH=2200;
 const ZONES=[
  {id:0,name:'Đảo Mở Đầu',rec:'Lv 1–10',x:150,y:200,w:2200,h:1800,ground:'#17444a',grid:'#21666b',deco:'bush',
-  mob:{name:'Du Côn',hp:70,dmg:7,spd:95,xp:14,beli:2.5,col:'#d4a373',r:17},
-  boss:{name:'Gã Hộ Pháp',hp:900,dmg:22,spd:85,xp:220,beli:2.5,col:'#e76f51',r:40},qn:5,qxp:90,qb:150},
+  mob:{name:'Du Côn',hp:180,dmg:7,spd:95,xp:20,beli:2.5,col:'#d4a373',r:17},
+  boss:{name:'Gã Hộ Pháp',hp:7000,dmg:22,spd:85,xp:320,beli:2.5,col:'#e76f51',r:40},qn:5,qxp:90,qb:150},
  {id:1,name:'Phố Hoàng Hôn',rec:'Lv 10–25',x:3080,y:200,w:2200,h:1800,ground:'#2e1c4d',grid:'#5b3a99',deco:'neon',
-  mob:{name:'Thây Ma Neon',hp:300,dmg:20,spd:115,xp:60,beli:2.5,col:'#c77dff',r:19},
-  boss:{name:'Vua Đêm Bất Tử',hp:4600,dmg:55,spd:95,xp:1800,beli:2.5,col:'#7b2cbf',r:46},qn:8,qxp:1100,qb:550},
- {id:2,name:'Lâu Đài Vĩnh Dạ',rec:'Lv 25+',x:6000,y:200,w:2200,h:1800,ground:'#3b1218',grid:'#7a2430',deco:'spike',
-  mob:{name:'Kỵ Sĩ Bóng',hp:1000,dmg:46,spd:125,xp:210,beli:2.5,col:'#ff5d73',r:20},
-  boss:{name:'Chúa Tể Thời Khắc',hp:15000,dmg:120,spd:105,xp:9000,beli:2.5,col:'#ffc93c',r:52},qn:10,qxp:5200,qb:1600}
+  mob:{name:'Thây Ma Neon',hp:800,dmg:20,spd:115,xp:90,beli:2.5,col:'#c77dff',r:19},
+  boss:{name:'Vua Đêm Bất Tử',hp:30000,dmg:55,spd:95,xp:2600,beli:2.5,col:'#7b2cbf',r:46},qn:8,qxp:1100,qb:550},
+ {id:2,name:'Lâu Đài Vĩnh Dạ',rec:'Lv 25–40',x:6000,y:200,w:2200,h:1800,ground:'#3b1218',grid:'#7a2430',deco:'spike',
+  mob:{name:'Kỵ Sĩ Bóng',hp:2400,dmg:46,spd:125,xp:330,beli:2.5,col:'#ff5d73',r:20},
+  boss:{name:'Chúa Tể Thời Khắc',hp:100000,dmg:120,spd:105,xp:13000,beli:2.5,col:'#ffc93c',r:52},qn:10,qxp:5200,qb:1600},
+ {id:3,name:'Thiên Giới',rec:'Lv 40+',x:9000,y:200,w:2200,h:1800,ground:'#1b2b5c',grid:'#9ec1ff',deco:'halo',
+  mob:{name:'Thiên Binh Sa Ngã',hp:6500,dmg:95,spd:135,xp:720,beli:2.5,col:'#fff1b8',r:21},
+  boss:{name:'Đại Thiên Sứ Sa Ngã',hp:280000,dmg:240,spd:115,xp:36000,beli:2.5,col:'#ffe27a',r:56},qn:12,qxp:20000,qb:6000}
 ];
-const BRIDGES=[{x:2310,y:1040,w:800,h:120},{x:5240,y:1040,w:800,h:120}];
+const BRIDGES=[{x:2310,y:1040,w:800,h:120},{x:5240,y:1040,w:800,h:120},{x:8160,y:1040,w:880,h:120}];
 const NPCS=[
  {x:700,y:820,type:'quest',z:0,name:'Lão Thợ Săn',col:'#ffc93c'},
  {x:700,y:1380,type:'shop',z:0,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'},
  {x:3400,y:820,type:'quest',z:1,name:'Cô Gái Neon',col:'#ffc93c'},
  {x:3400,y:1380,type:'shop',z:1,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'},
  {x:6320,y:820,type:'quest',z:2,name:'Hiệp Sĩ Cuối',col:'#ffc93c'},
- {x:6320,y:1380,type:'shop',z:2,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'}
+ {x:6320,y:1380,type:'shop',z:2,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'},
+ {x:7960,y:1360,type:'gate',z:2,name:'Thiên Sứ Gác Cổng',col:'#fff1b8'},
+ {x:9320,y:820,type:'quest',z:3,name:'Sứ Giả Thiên Giới',col:'#ffc93c'},
+ {x:9320,y:1380,type:'shop',z:3,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'}
 ];
 const SPAWN={x:450,y:1100};
 
@@ -124,7 +130,8 @@ function broadcast(room, obj, exceptId) {
 function attach(socket) {
   const c = {
     id: nextClientId++, socket, buf: Buffer.alloc(0), frag: null, closed: false, room: null, last: Date.now(),
-    name: '', lvl: 1, stand: '', x: SPAWN.x, y: SPAWN.y, f: 0, hp: 100, mh: 100, b: 0, d: 0
+    name: '', lvl: 1, stand: '', x: SPAWN.x, y: SPAWN.y, f: 0, hp: 100, mh: 100, b: 0, d: 0, h: 0,
+    offers: new Set(), allies: new Set()
   };
   c.name = 'Người chơi' + c.id;
   socket.setNoDelay(true);
@@ -185,6 +192,8 @@ function close(c) {
 function leaveRoom(c) {
   const room = c.room;
   if (!room) return;
+  for (const o of room.players.values()) { o.allies.delete(c.id); o.offers.delete(c.id); }
+  c.allies.clear(); c.offers.clear(); c.h = 0;
   room.players.delete(c.id);
   c.room = null;
   broadcast(room, { t: 'pl', id: c.id });
@@ -209,7 +218,7 @@ function enterRoom(c, room, m) {
   broadcast(room, { t: 'feed', m: c.name + ' đã vào máy chủ.' }, c.id);
 }
 
-const FX_KINDS = new Set(['beam', 'ring', 'shot', 'rush', 'fist', 'tree', 'bloom', 'grove']);
+const FX_KINDS = new Set(['beam', 'ring', 'shot', 'rush', 'fist', 'tree', 'bloom', 'grove', 'cage', 'gate', 'blink']);
 
 function onMessage(c, m) {
   switch (m.t) {
@@ -230,7 +239,7 @@ function onMessage(c, m) {
       if (!c.room) return;
       c.x = num(m.x, 0, WW, c.x); c.y = num(m.y, 0, WH, c.y); c.f = num(m.f, -7, 7, c.f);
       c.hp = num(m.hp, 0, 1e7, c.hp); c.mh = num(m.mh, 1, 1e7, c.mh); c.lvl = Math.floor(num(m.l, 1, 9999, c.lvl));
-      c.b = m.b ? 1 : 0; c.stand = String(m.s || '').slice(0, 12);
+      c.b = m.b ? 1 : 0; c.stand = String(m.s || '').slice(0, 12); c.h = m.h ? 1 : 0;
       return;
     }
     case 'hit': {
@@ -248,6 +257,10 @@ function onMessage(c, m) {
       if (st) e.stun = Math.max(e.stun, st);
       const sl = num(m.sl, 0, 0.8, 0), sd = num(m.sd, 0, 5, 0);
       if (sl && sd) { e.slowF = sl; e.slowT = Math.max(e.slowT, sd); }
+      if (m.tx != null && m.ty != null) {
+        const tx = clamp(num(m.tx, 0, WW, e.x), z.x + 40, z.x + z.w - 40), ty = clamp(num(m.ty, 0, WH, e.y), z.y + 40, z.y + z.h - 40);
+        if (Math.hypot(tx - c.x, ty - c.y) <= 1100) { e.x = tx; e.y = ty; }
+      }
       damage(room, e, d, c.id);
       return;
     }
@@ -264,11 +277,33 @@ function onMessage(c, m) {
       const to = room.players.get(m.to | 0);
       if (!to || to.id === c.id) return;
       if (Math.hypot(c.x - to.x, c.y - to.y) > 1200) return;
+      if (c.allies.has(to.id) || to.h) return; /* đã hòa: không đánh được nhau */
       sendTo(to, {
         t: 'pvp', from: c.id, d: num(m.d, 0, 1e7, 0), dx: num(m.dx, -40, 40, 0), dy: num(m.dy, -40, 40, 0),
+        tdx: num(m.tdx, -800, 800, 0), tdy: num(m.tdy, -800, 800, 0),
         kx: num(m.kx, -1200, 1200, 0), ky: num(m.ky, -1200, 1200, 0), st: num(m.st, 0, 3, 0),
         sl: num(m.sl, 0, 0.8, 0), sd: num(m.sd, 0, 5, 0)
       });
+      return;
+    }
+    case 'truce': {
+      const room = c.room; if (!room || !room.pvp) return;
+      const o = room.players.get(m.to | 0); if (!o || o.id === c.id) return;
+      if (m.act === 'offer') {
+        if (c.allies.has(o.id)) return;
+        if (o.offers.has(c.id)) {
+          o.offers.delete(c.id); c.offers.delete(o.id);
+          c.allies.add(o.id); o.allies.add(c.id);
+          sendTo(c, { t: 'truce', id: o.id, st: 'ally' }); sendTo(o, { t: 'truce', id: c.id, st: 'ally' });
+        } else {
+          c.offers.add(o.id);
+          sendTo(c, { t: 'truce', id: o.id, st: 'sent' }); sendTo(o, { t: 'truce', id: c.id, st: 'offer' });
+        }
+      } else if (m.act === 'cancel') {
+        const had = c.allies.has(o.id) || c.offers.has(o.id) || o.offers.has(c.id);
+        c.allies.delete(o.id); o.allies.delete(c.id); c.offers.delete(o.id); o.offers.delete(c.id);
+        if (had) { sendTo(c, { t: 'truce', id: o.id, st: 'none' }); sendTo(o, { t: 'truce', id: c.id, st: 'none', why: 'cancel' }); }
+      }
       return;
     }
     case 'died': {
@@ -309,7 +344,7 @@ function kill(room, e) {
   e.dm.clear();
 }
 function simulate(room, dt) {
-  const alive = [...room.players.values()].filter(p => p.hp > 0 && !p.d);
+  const alive = [...room.players.values()].filter(p => p.hp > 0 && !p.d && !p.h);
   for (let i = room.vacs.length - 1; i >= 0; i--) {
     const v = room.vacs[i];
     v.t -= dt; v.tick -= dt;
@@ -367,7 +402,7 @@ function snapshot(room) {
   return JSON.stringify({
     t: 'snap',
     e: room.enemies.map(e => e.dead ? [0, 0, 0, 1, null, null, 0] : [Math.round(e.x), Math.round(e.y), Math.round(e.hp), 0, e.tel ? Math.round(e.tel.x) : null, e.tel ? Math.round(e.tel.y) : null, e.tel ? Math.round(e.tel.t * 100) : 0]),
-    p: [...room.players.values()].map(p => [p.id, Math.round(p.x), Math.round(p.y), Math.round(p.f * 100), Math.round(p.hp), Math.round(p.mh), p.lvl, p.stand, p.b, p.d])
+    p: [...room.players.values()].map(p => [p.id, Math.round(p.x), Math.round(p.y), Math.round(p.f * 100), Math.round(p.hp), Math.round(p.mh), p.lvl, p.stand, p.b, p.d, p.h ? 1 : 0])
   });
 }
 setInterval(() => {
