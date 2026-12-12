@@ -17,7 +17,7 @@ const MAX_CUSTOM_ROOMS = 20;
 const TICK = 0.05;
 
 /* ---------- Dữ liệu thế giới (tạo từ public/index.html bằng build.py, đừng sửa tay) ---------- */
-const WW=11200,WH=2200;
+const WW=14200,WH=2200;
 const ZONES=[
  {id:0,name:'Đảo Mở Đầu',rec:'Lv 1–10',x:150,y:200,w:2200,h:1800,ground:'#17444a',grid:'#21666b',deco:'bush',
   mob:{name:'Du Côn',hp:180,dmg:7,spd:95,xp:20,beli:2.5,col:'#d4a373',r:17},
@@ -28,11 +28,14 @@ const ZONES=[
  {id:2,name:'Lâu Đài Vĩnh Dạ',rec:'Lv 25–40',x:6000,y:200,w:2200,h:1800,ground:'#3b1218',grid:'#7a2430',deco:'spike',
   mob:{name:'Kỵ Sĩ Bóng',hp:2400,dmg:46,spd:125,xp:330,beli:2.5,col:'#ff5d73',r:20},
   boss:{name:'Chúa Tể Thời Khắc',hp:70000,dmg:120,spd:105,xp:13000,beli:2.5,col:'#ffc93c',r:52},qn:10,qxp:5200,qb:1600},
- {id:3,name:'Thiên Giới',rec:'Lv 40+',x:9000,y:200,w:2200,h:1800,ground:'#1b2b5c',grid:'#9ec1ff',deco:'halo',
+ {id:3,name:'Thiên Giới',rec:'Lv 40–75',x:9000,y:200,w:2200,h:1800,ground:'#1b2b5c',grid:'#9ec1ff',deco:'halo',
   mob:{name:'Thiên Binh Sa Ngã',hp:6500,dmg:95,spd:135,xp:720,beli:2.5,col:'#fff1b8',r:21},
-  boss:{name:'Đại Thiên Sứ Sa Ngã',hp:196000,dmg:240,spd:115,xp:36000,beli:2.5,col:'#ffe27a',r:56},qn:12,qxp:20000,qb:6000}
+  boss:{name:'Đại Thiên Sứ Sa Ngã',hp:196000,dmg:240,spd:115,xp:36000,beli:2.5,col:'#ffe27a',r:56},qn:12,qxp:20000,qb:6000},
+ {id:4,name:'Cõi Hư Vô',rec:'Lv 75–120',x:12000,y:200,w:2200,h:1800,ground:'#120a22',grid:'#8c3dff',deco:'void',
+  mob:{name:'Bóng Hư Vô',hp:18000,dmg:160,spd:145,xp:2600,beli:2.5,col:'#b388ff',r:22},
+  boss:{name:'Chúa Tể Hư Vô',hp:420000,dmg:420,spd:125,xp:100000,beli:2.5,col:'#7c4dff',r:60},qn:14,qxp:60000,qb:20000}
 ];
-const BRIDGES=[{x:2310,y:1040,w:800,h:120},{x:5240,y:1040,w:800,h:120},{x:8160,y:1040,w:880,h:120}];
+const BRIDGES=[{x:2310,y:1040,w:800,h:120},{x:5240,y:1040,w:800,h:120},{x:8160,y:1040,w:880,h:120},{x:11160,y:1040,w:880,h:120}];
 const NPCS=[
  {x:700,y:820,type:'quest',z:0,name:'Lão Thợ Săn',col:'#ffc93c'},
  {x:700,y:1380,type:'shop',z:0,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'},
@@ -42,7 +45,9 @@ const NPCS=[
  {x:6320,y:1380,type:'shop',z:2,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'},
  {x:7960,y:1360,type:'gate',z:2,name:'Thiên Sứ Gác Cổng',col:'#fff1b8'},
  {x:9320,y:820,type:'quest',z:3,name:'Sứ Giả Thiên Giới',col:'#ffc93c'},
- {x:9320,y:1380,type:'shop',z:3,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'}
+ {x:9320,y:1380,type:'shop',z:3,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'},
+ {x:12320,y:820,type:'quest',z:4,name:'Hiền Giả Hư Vô',col:'#ffc93c'},
+ {x:12320,y:1380,type:'shop',z:4,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'}
 ];
 const SPAWN={x:450,y:1100};
 
@@ -86,11 +91,25 @@ let customCounter = 0;
 let nextClientId = 1;
 
 function makeRoom(id, name, pvp, temp) {
-  const room = { id, name, pvp: !!pvp, temp: !!temp, players: new Map(), enemies: makeEnemies(), vacs: [], tick: 0 };
+  const room = { id, name, pvp: !!pvp, temp: !!temp, players: new Map(), enemies: makeEnemies(), vacs: [], tick: 0, lbData: new Map(), lb: null };
   rooms.set(id, room);
   return room;
 }
 DEFAULT_ROOMS.forEach(r => makeRoom(r.id, r.name, r.pvp, false));
+
+/* Bảng xếp hạng: dữ liệu theo từng máy chủ, làm mới mỗi 10 phút */
+const LB_EVERY = 10 * 60 * 1000;
+function lbTop(list, key) {
+  return list.slice().sort((a, b) => b[key] - a[key] || b.lvl - a.lvl || a.seen - b.seen).slice(0, 10).map(e => [e.name, e[key], e.lvl, e.u]);
+}
+function computeLb(room) {
+  const all = [...room.lbData.values()];
+  const pack = arr => ({ money: lbTop(arr, 'beli'), level: lbTop(arr, 'lvl'), rolls: lbTop(arr, 'rolls') });
+  const lb = { at: Date.now(), every: LB_EVERY, all: pack(all) };
+  ZONES.forEach((z, i) => { lb['z' + i] = pack(all.filter(e => e.z === i)); });
+  room.lb = lb;
+  return lb;
+}
 
 function cleanName(s, def) {
   s = String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 14);
@@ -204,13 +223,14 @@ function leaveRoom(c) {
 function enterRoom(c, room, m) {
   leaveRoom(c);
   c.name = cleanName(m.name, 'Người chơi' + c.id);
+  c.uid = String(m.uid || '').replace(/[^\w-]/g, '').slice(0, 36) || ('c' + c.id);
   c.lvl = Math.floor(num(m.lvl, 1, 9999, 1));
   c.stand = String(m.stand || '').slice(0, 12);
   c.x = SPAWN.x; c.y = SPAWN.y; c.hp = 100; c.mh = 100; c.d = 0; c.b = 0;
   room.players.set(c.id, c);
   c.room = room;
   sendTo(c, {
-    t: 'joined', id: c.id, room: { id: room.id, name: room.name, pvp: room.pvp },
+    t: 'joined', id: c.id, room: { id: room.id, name: room.name, pvp: room.pvp }, lb: room.lb || null,
     E: room.enemies.map(e => ({ z: e.z, b: e.boss ? 1 : 0, n: e.name, m: e.max, r: e.r, c: e.col, x: Math.round(e.x), y: Math.round(e.y) })),
     players: [...room.players.values()].filter(p => p.id !== c.id).map(p => ({ id: p.id, name: p.name, lvl: p.lvl, stand: p.stand, x: p.x, y: p.y }))
   });
@@ -218,7 +238,7 @@ function enterRoom(c, room, m) {
   broadcast(room, { t: 'feed', m: c.name + ' đã vào máy chủ.' }, c.id);
 }
 
-const FX_KINDS = new Set(['beam', 'ring', 'shot', 'rush', 'fist', 'tree', 'bloom', 'grove', 'cage', 'gate', 'blink']);
+const FX_KINDS = new Set(['beam', 'ring', 'shot', 'rush', 'fist', 'tree', 'bloom', 'grove', 'cage', 'gate', 'blink', 'board', 'rook', 'bishop']);
 
 function onMessage(c, m) {
   switch (m.t) {
@@ -284,6 +304,22 @@ function onMessage(c, m) {
         kx: num(m.kx, -1200, 1200, 0), ky: num(m.ky, -1200, 1200, 0), st: num(m.st, 0, 3, 0),
         sl: num(m.sl, 0, 0.8, 0), sd: num(m.sd, 0, 5, 0)
       });
+      return;
+    }
+    case 'stat': {
+      const room = c.room; if (!room) return;
+      const prev = room.lbData.get(c.uid), now = Date.now();
+      const z = m.z == null ? (prev ? prev.z : 0) : Math.floor(num(m.z, 0, ZONES.length - 1, 0));
+      room.lbData.set(c.uid, {
+        name: c.name, lvl: Math.floor(num(m.l, 1, 120, 1)), beli: Math.floor(num(m.b, 0, 1e12, 0)),
+        rolls: Math.floor(num(m.r, 0, 1e7, 0)), z, seen: prev ? prev.seen : now, last: now, u: c.uid.slice(0, 8)
+      });
+      if (room.lbData.size > 400) {
+        let old = null;
+        for (const [k, v] of room.lbData) if (!old || v.last < old[1].last) old = [k, v];
+        if (old) room.lbData.delete(old[0]);
+      }
+      if (!room.lb || now - room.lb.at >= LB_EVERY) broadcast(room, { t: 'lb', lb: computeLb(room) });
       return;
     }
     case 'chat': {
@@ -426,6 +462,11 @@ setInterval(() => {
   const now = Date.now();
   for (const room of [...rooms.values()]) for (const c of [...room.players.values()]) if (now - c.last > 60000) close(c);
 }, 15000);
+
+setInterval(() => {
+  const now = Date.now();
+  for (const room of rooms.values()) if (room.lbData.size && (!room.lb || now - room.lb.at >= LB_EVERY)) broadcast(room, { t: 'lb', lb: computeLb(room) });
+}, 30000);
 
 /* ---------- HTTP ---------- */
 const MIME = {
