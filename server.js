@@ -21,16 +21,16 @@ const WW=11200,WH=2200;
 const ZONES=[
  {id:0,name:'Đảo Mở Đầu',rec:'Lv 1–10',x:150,y:200,w:2200,h:1800,ground:'#17444a',grid:'#21666b',deco:'bush',
   mob:{name:'Du Côn',hp:180,dmg:7,spd:95,xp:20,beli:2.5,col:'#d4a373',r:17},
-  boss:{name:'Gã Hộ Pháp',hp:7000,dmg:22,spd:85,xp:320,beli:2.5,col:'#e76f51',r:40},qn:5,qxp:90,qb:150},
+  boss:{name:'Gã Hộ Pháp',hp:4900,dmg:22,spd:85,xp:320,beli:2.5,col:'#e76f51',r:40},qn:5,qxp:90,qb:150},
  {id:1,name:'Phố Hoàng Hôn',rec:'Lv 10–25',x:3080,y:200,w:2200,h:1800,ground:'#2e1c4d',grid:'#5b3a99',deco:'neon',
   mob:{name:'Thây Ma Neon',hp:800,dmg:20,spd:115,xp:90,beli:2.5,col:'#c77dff',r:19},
-  boss:{name:'Vua Đêm Bất Tử',hp:30000,dmg:55,spd:95,xp:2600,beli:2.5,col:'#7b2cbf',r:46},qn:8,qxp:1100,qb:550},
+  boss:{name:'Vua Đêm Bất Tử',hp:21000,dmg:55,spd:95,xp:2600,beli:2.5,col:'#7b2cbf',r:46},qn:8,qxp:1100,qb:550},
  {id:2,name:'Lâu Đài Vĩnh Dạ',rec:'Lv 25–40',x:6000,y:200,w:2200,h:1800,ground:'#3b1218',grid:'#7a2430',deco:'spike',
   mob:{name:'Kỵ Sĩ Bóng',hp:2400,dmg:46,spd:125,xp:330,beli:2.5,col:'#ff5d73',r:20},
-  boss:{name:'Chúa Tể Thời Khắc',hp:100000,dmg:120,spd:105,xp:13000,beli:2.5,col:'#ffc93c',r:52},qn:10,qxp:5200,qb:1600},
+  boss:{name:'Chúa Tể Thời Khắc',hp:70000,dmg:120,spd:105,xp:13000,beli:2.5,col:'#ffc93c',r:52},qn:10,qxp:5200,qb:1600},
  {id:3,name:'Thiên Giới',rec:'Lv 40+',x:9000,y:200,w:2200,h:1800,ground:'#1b2b5c',grid:'#9ec1ff',deco:'halo',
   mob:{name:'Thiên Binh Sa Ngã',hp:6500,dmg:95,spd:135,xp:720,beli:2.5,col:'#fff1b8',r:21},
-  boss:{name:'Đại Thiên Sứ Sa Ngã',hp:280000,dmg:240,spd:115,xp:36000,beli:2.5,col:'#ffe27a',r:56},qn:12,qxp:20000,qb:6000}
+  boss:{name:'Đại Thiên Sứ Sa Ngã',hp:196000,dmg:240,spd:115,xp:36000,beli:2.5,col:'#ffe27a',r:56},qn:12,qxp:20000,qb:6000}
 ];
 const BRIDGES=[{x:2310,y:1040,w:800,h:120},{x:5240,y:1040,w:800,h:120},{x:8160,y:1040,w:880,h:120}];
 const NPCS=[
@@ -284,6 +284,15 @@ function onMessage(c, m) {
         kx: num(m.kx, -1200, 1200, 0), ky: num(m.ky, -1200, 1200, 0), st: num(m.st, 0, 3, 0),
         sl: num(m.sl, 0, 0.8, 0), sd: num(m.sd, 0, 5, 0)
       });
+      return;
+    }
+    case 'chat': {
+      const room = c.room; if (!room) return;
+      const now = Date.now(); if (now - (c.lastChat || 0) < 700) return;
+      const text = String(m.m || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+      if (!text) return;
+      c.lastChat = now;
+      broadcast(room, { t: 'chat', id: c.id, name: c.name, text });
       return;
     }
     case 'truce': {
