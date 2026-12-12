@@ -17,7 +17,7 @@ const MAX_CUSTOM_ROOMS = 20;
 const TICK = 0.05;
 
 /* ---------- Dữ liệu thế giới (tạo từ public/index.html bằng build.py, đừng sửa tay) ---------- */
-const WW=14200,WH=2200;
+const WW=17200,WH=2200;
 const ZONES=[
  {id:0,name:'Đảo Mở Đầu',rec:'Lv 1–10',x:150,y:200,w:2200,h:1800,ground:'#17444a',grid:'#21666b',deco:'bush',
   mob:{name:'Du Côn',hp:180,dmg:7,spd:95,xp:20,beli:2.5,col:'#d4a373',r:17},
@@ -31,11 +31,14 @@ const ZONES=[
  {id:3,name:'Thiên Giới',rec:'Lv 40–75',x:9000,y:200,w:2200,h:1800,ground:'#1b2b5c',grid:'#9ec1ff',deco:'halo',
   mob:{name:'Thiên Binh Sa Ngã',hp:6500,dmg:95,spd:135,xp:720,beli:2.5,col:'#fff1b8',r:21},
   boss:{name:'Đại Thiên Sứ Sa Ngã',hp:196000,dmg:240,spd:115,xp:36000,beli:2.5,col:'#ffe27a',r:56},qn:12,qxp:20000,qb:6000},
- {id:4,name:'Cõi Hư Vô',rec:'Lv 75–120',x:12000,y:200,w:2200,h:1800,ground:'#120a22',grid:'#8c3dff',deco:'void',
-  mob:{name:'Bóng Hư Vô',hp:18000,dmg:160,spd:145,xp:2600,beli:2.5,col:'#b388ff',r:22},
-  boss:{name:'Chúa Tể Hư Vô',hp:420000,dmg:420,spd:125,xp:100000,beli:2.5,col:'#7c4dff',r:60},qn:14,qxp:60000,qb:20000}
+ {id:4,name:'Hoang Mạc Tinh Vân',rec:'Lv 75–95',x:12000,y:200,w:2200,h:1800,ground:'#0f2e2b',grid:'#35e0c0',deco:'crystal',
+  mob:{name:'Hộ Vệ Pha Lê',hp:12000,dmg:130,spd:140,xp:1800,beli:2.5,col:'#7ff5d4',r:21},
+  boss:{name:'Thần Pha Lê Cổ Đại',hp:300000,dmg:330,spd:120,xp:70000,beli:2.5,col:'#2ee6c8',r:58,spec:'crystal'},qn:13,qxp:40000,qb:12000},
+ {id:5,name:'Cõi Hư Vô',rec:'Lv 95–120',x:15000,y:200,w:2200,h:1800,ground:'#120a22',grid:'#8c3dff',deco:'void',
+  mob:{name:'Bóng Hư Vô',hp:22000,dmg:180,spd:145,xp:3000,beli:2.5,col:'#b388ff',r:22},
+  boss:{name:'Chúa Tể Hư Vô',hp:420000,dmg:420,spd:125,xp:100000,beli:2.5,col:'#7c4dff',r:60,spec:'void'},qn:14,qxp:60000,qb:20000}
 ];
-const BRIDGES=[{x:2310,y:1040,w:800,h:120},{x:5240,y:1040,w:800,h:120},{x:8160,y:1040,w:880,h:120},{x:11160,y:1040,w:880,h:120}];
+const BRIDGES=[{x:2310,y:1040,w:800,h:120},{x:5240,y:1040,w:800,h:120},{x:8160,y:1040,w:880,h:120},{x:11160,y:1040,w:880,h:120},{x:14160,y:1040,w:880,h:120}];
 const NPCS=[
  {x:700,y:820,type:'quest',z:0,name:'Lão Thợ Săn',col:'#ffc93c'},
  {x:700,y:1380,type:'shop',z:0,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'},
@@ -46,8 +49,10 @@ const NPCS=[
  {x:7960,y:1360,type:'gate',z:2,name:'Thiên Sứ Gác Cổng',col:'#fff1b8'},
  {x:9320,y:820,type:'quest',z:3,name:'Sứ Giả Thiên Giới',col:'#ffc93c'},
  {x:9320,y:1380,type:'shop',z:3,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'},
- {x:12320,y:820,type:'quest',z:4,name:'Hiền Giả Hư Vô',col:'#ffc93c'},
- {x:12320,y:1380,type:'shop',z:4,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'}
+ {x:12320,y:820,type:'quest',z:4,name:'Nhà Thám Hiểm Pha Lê',col:'#ffc93c'},
+ {x:12320,y:1380,type:'shop',z:4,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'},
+ {x:15320,y:820,type:'quest',z:5,name:'Hiền Giả Hư Vô',col:'#ffc93c'},
+ {x:15320,y:1380,type:'shop',z:5,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'}
 ];
 const SPAWN={x:450,y:1100};
 
@@ -70,7 +75,8 @@ function makeEnemy(z, boss) {
   return {
     x, y, hx: x, hy: y, z: z.id, boss: !!boss, name: d.name, hp: d.hp, max: d.hp, dmg: d.dmg, spd: d.spd,
     xp: d.xp, beli: d.beli, col: d.col, r: d.r, cd: rnd(0, 1), dead: false, rt: 0, stun: 0,
-    slamT: rnd(3, 6), tel: null, kx: 0, ky: 0, slowT: 0, slowF: 0, dm: new Set()
+    slamT: rnd(3, 6), tel: null, kx: 0, ky: 0, slowT: 0, slowF: 0, dm: new Set(),
+    spec: boss ? (d.spec || null) : null, spT: rnd(4, 7), sp: null
   };
 }
 function makeEnemies() {
@@ -388,6 +394,16 @@ function kill(room, e) {
   }
   e.dm.clear();
 }
+/* Kỹ năng riêng của boss: 'crystal' = Mưa Pha Lê (6 vùng nổ), 'void' = Hố Đen Hư Vô (hút người chơi rồi nổ ở tâm) */
+function specStart(e, t) {
+  if (e.spec === 'crystal') {
+    const c = [[Math.round(t.x), Math.round(t.y)]];
+    for (let i = 0; i < 5; i++) { const a = rnd(0, 6.28), d = rnd(60, 260); c.push([Math.round(t.x + Math.cos(a) * d), Math.round(t.y + Math.sin(a) * d)]); }
+    e.sp = { k: 1, t: 1.4, T: 1.4, c, r: 110 }; e.spT = 9;
+  } else if (e.spec === 'void') {
+    e.sp = { k: 2, t: 1.8, T: 1.8, x: Math.round(e.x), y: Math.round(e.y), r: 380, b: 220 }; e.spT = 12;
+  }
+}
 function simulate(room, dt) {
   const alive = [...room.players.values()].filter(p => p.hp > 0 && !p.d && !p.h);
   for (let i = room.vacs.length - 1; i >= 0; i--) {
@@ -417,6 +433,23 @@ function simulate(room, dt) {
       const f = Math.pow(0.02, dt); e.kx *= f; e.ky *= f;
       if (Math.abs(e.kx) + Math.abs(e.ky) < 8) e.kx = e.ky = 0;
     }
+    if (e.sp) {
+      const sp = e.sp; sp.t -= dt;
+      if (sp.k === 2) for (const p of alive) { const d = Math.hypot(p.x - sp.x, p.y - sp.y); if (d < sp.r && d > 8) sendTo(p, { t: 'epull', x: sp.x, y: sp.y, s: Math.min(d, 150 * dt) }); }
+      if (sp.t <= 0) {
+        if (sp.k === 1) {
+          for (const c of sp.c) {
+            for (const p of alive) if (Math.hypot(p.x - c[0], p.y - c[1]) < sp.r) sendTo(p, { t: 'edmg', d: e.dmg * 1.4 });
+            broadcast(room, { t: 'fx', k: 'ring', x: c[0], y: c[1], max: sp.r, col: '#7ff5d4', from: 0 });
+          }
+        } else {
+          for (const p of alive) if (Math.hypot(p.x - sp.x, p.y - sp.y) < sp.b) sendTo(p, { t: 'edmg', d: e.dmg * 2.4 });
+          broadcast(room, { t: 'fx', k: 'ring', x: sp.x, y: sp.y, max: sp.b, col: '#b388ff', from: 0 });
+        }
+        e.sp = null;
+      }
+      if (e.sp && e.sp.k === 2) continue;
+    }
     if (e.slowT > 0) e.slowT -= dt;
     const sm = e.slowT > 0 ? 1 - e.slowF : 1;
     if (e.stun > 0) { e.stun -= dt; continue; }
@@ -436,6 +469,7 @@ function simulate(room, dt) {
       if (td > e.r + 16 + 4) { e.x += (target.x - e.x) / td * e.spd * sm * dt; e.y += (target.y - e.y) / td * e.spd * sm * dt; }
       else if (e.cd <= 0) { sendTo(target, { t: 'edmg', d: e.dmg * rnd(0.9, 1.1) }); e.cd = 1; }
       if (e.boss) { e.slamT -= dt; if (e.slamT <= 0 && !e.tel && td < 420) { e.tel = { x: target.x, y: target.y, t: 1 }; e.slamT = 6; } }
+      if (e.boss && e.spec && !e.sp) { e.spT -= dt; if (e.spT <= 0 && td < (e.spec === 'void' ? 480 : 520)) specStart(e, target); }
     } else {
       const hd = Math.hypot(e.hx - e.x, e.hy - e.y);
       if (hd > 6) { e.x += (e.hx - e.x) / hd * e.spd * 0.8 * sm * dt; e.y += (e.hy - e.y) / hd * e.spd * 0.8 * sm * dt; e.hp = Math.min(e.max, e.hp + e.max * 0.1 * dt); }
@@ -446,7 +480,8 @@ function simulate(room, dt) {
 function snapshot(room) {
   return JSON.stringify({
     t: 'snap',
-    e: room.enemies.map(e => e.dead ? [0, 0, 0, 1, null, null, 0] : [Math.round(e.x), Math.round(e.y), Math.round(e.hp), 0, e.tel ? Math.round(e.tel.x) : null, e.tel ? Math.round(e.tel.y) : null, e.tel ? Math.round(e.tel.t * 100) : 0]),
+    e: room.enemies.map(e => e.dead ? [0, 0, 0, 1, null, null, 0, null] : [Math.round(e.x), Math.round(e.y), Math.round(e.hp), 0, e.tel ? Math.round(e.tel.x) : null, e.tel ? Math.round(e.tel.y) : null, e.tel ? Math.round(e.tel.t * 100) : 0,
+      e.sp ? { k: e.sp.k, t: Math.round(e.sp.t * 100), T: Math.round(e.sp.T * 100), c: e.sp.c, x: e.sp.x, y: e.sp.y, r: e.sp.r, b: e.sp.b } : null]),
     p: [...room.players.values()].map(p => [p.id, Math.round(p.x), Math.round(p.y), Math.round(p.f * 100), Math.round(p.hp), Math.round(p.mh), p.lvl, p.stand, p.b, p.d, p.h ? 1 : 0])
   });
 }
