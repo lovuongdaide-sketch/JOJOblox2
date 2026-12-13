@@ -17,28 +17,32 @@ const MAX_CUSTOM_ROOMS = 20;
 const TICK = 0.05;
 
 /* ---------- Dữ liệu thế giới (tạo từ public/index.html bằng build.py, đừng sửa tay) ---------- */
-const WW=17200,WH=2200;
+const WW=20200,WH=3900;
 const ZONES=[
  {id:0,name:'Đảo Mở Đầu',rec:'Lv 1–10',x:150,y:200,w:2200,h:1800,ground:'#17444a',grid:'#21666b',deco:'bush',
   mob:{name:'Du Côn',hp:180,dmg:7,spd:95,xp:20,beli:2.5,col:'#d4a373',r:17},
   boss:{name:'Gã Hộ Pháp',hp:4900,dmg:22,spd:85,xp:320,beli:2.5,col:'#e76f51',r:40},qn:5,qxp:90,qb:150},
  {id:1,name:'Phố Hoàng Hôn',rec:'Lv 10–25',x:3080,y:200,w:2200,h:1800,ground:'#2e1c4d',grid:'#5b3a99',deco:'neon',
   mob:{name:'Thây Ma Neon',hp:800,dmg:20,spd:115,xp:90,beli:2.5,col:'#c77dff',r:19},
-  boss:{name:'Vua Đêm Bất Tử',hp:21000,dmg:55,spd:95,xp:2600,beli:2.5,col:'#7b2cbf',r:46},qn:8,qxp:1100,qb:550},
+  boss:{name:'Vua Đêm Bất Tử',hp:21000,dmg:55,spd:95,xp:2600,beli:2.5,col:'#7b2cbf',r:46},qn:7,qxp:1100,qb:550},
  {id:2,name:'Lâu Đài Vĩnh Dạ',rec:'Lv 25–40',x:6000,y:200,w:2200,h:1800,ground:'#3b1218',grid:'#7a2430',deco:'spike',
   mob:{name:'Kỵ Sĩ Bóng',hp:2400,dmg:46,spd:125,xp:330,beli:2.5,col:'#ff5d73',r:20},
-  boss:{name:'Chúa Tể Thời Khắc',hp:70000,dmg:120,spd:105,xp:13000,beli:2.5,col:'#ffc93c',r:52},qn:10,qxp:5200,qb:1600},
+  boss:{name:'Chúa Tể Thời Khắc',hp:70000,dmg:120,spd:105,xp:13000,beli:2.5,col:'#ffc93c',r:52},qn:8,qxp:5200,qb:1600},
  {id:3,name:'Thiên Giới',rec:'Lv 40–75',x:9000,y:200,w:2200,h:1800,ground:'#1b2b5c',grid:'#9ec1ff',deco:'halo',
   mob:{name:'Thiên Binh Sa Ngã',hp:6500,dmg:95,spd:135,xp:720,beli:2.5,col:'#fff1b8',r:21},
-  boss:{name:'Đại Thiên Sứ Sa Ngã',hp:196000,dmg:240,spd:115,xp:36000,beli:2.5,col:'#ffe27a',r:56},qn:12,qxp:20000,qb:6000},
+  boss:{name:'Đại Thiên Sứ Sa Ngã',hp:196000,dmg:240,spd:115,xp:36000,beli:2.5,col:'#ffe27a',r:56},qn:8,qxp:20000,qb:6000},
  {id:4,name:'Cõi Hư Vô',rec:'Lv 75–120',x:12000,y:200,w:2200,h:1800,ground:'#120a22',grid:'#8c3dff',deco:'void',
   mob:{name:'Bóng Hư Vô',hp:15000,dmg:150,spd:140,xp:2200,beli:2.5,col:'#b388ff',r:22},
-  boss:{name:'Chúa Tể Hư Vô',hp:380000,dmg:380,spd:125,xp:85000,beli:2.5,col:'#7c4dff',r:60,spec:'void'},qn:14,qxp:50000,qb:18000},
+  boss:{name:'Chúa Tể Hư Vô',hp:380000,dmg:380,spd:125,xp:85000,beli:2.5,col:'#7c4dff',r:60,spec:'void'},qn:9,qxp:50000,qb:18000},
  {id:5,name:'Hoang Mạc Tinh Vân',rec:'Lv 120–200',x:15000,y:200,w:2200,h:1800,ground:'#0f2e2b',grid:'#35e0c0',deco:'crystal',
   mob:{name:'Hộ Vệ Pha Lê',hp:40000,dmg:380,spd:150,xp:7000,beli:2.5,col:'#7ff5d4',r:21},
-  boss:{name:'Thần Pha Lê Cổ Đại',hp:900000,dmg:800,spd:125,xp:250000,beli:2.5,col:'#2ee6c8',r:58,spec:'crystal'},qn:15,qxp:180000,qb:60000}
+  boss:{name:'Thần Pha Lê Cổ Đại',hp:900000,dmg:800,spd:125,xp:250000,beli:2.5,col:'#2ee6c8',r:58,spec:'crystal'},qn:9,qxp:180000,qb:60000},
+ {id:6,name:'Ngai Vàng Vũ Trụ',rec:'Lv 200–250',x:18000,y:200,w:2200,h:1800,ground:'#171236',grid:'#ffb347',deco:'star',
+  mob:{name:'Thiên Thạch Sống',hp:70000,dmg:700,spd:155,xp:14000,beli:2.5,col:'#ffd27a',r:22},
+  boss:{name:'Chúa Tể Vũ Trụ',hp:2000000,dmg:1500,spd:130,xp:500000,beli:2.5,col:'#ffb347',r:62},qn:9,qxp:300000,qb:120000},
+ {id:7,name:'Sàn Đấu',rec:'Solo 1v1',x:400,y:2500,w:1400,h:1200,ground:'#2a1d14',grid:'#8a5a2b',deco:'none',arena:1}
 ];
-const BRIDGES=[{x:2310,y:1040,w:800,h:120},{x:5240,y:1040,w:800,h:120},{x:8160,y:1040,w:880,h:120},{x:11160,y:1040,w:880,h:120},{x:14160,y:1040,w:880,h:120}];
+const BRIDGES=[{x:2310,y:1040,w:800,h:120},{x:5240,y:1040,w:800,h:120},{x:8160,y:1040,w:880,h:120},{x:11160,y:1040,w:880,h:120},{x:14160,y:1040,w:880,h:120},{x:17160,y:1040,w:880,h:120},{x:1000,y:1960,w:140,h:580}];
 const NPCS=[
  {x:700,y:820,type:'quest',z:0,name:'Lão Thợ Săn',col:'#ffc93c'},
  {x:700,y:1380,type:'shop',z:0,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'},
@@ -58,7 +62,10 @@ const NPCS=[
  {x:6320,y:1100,type:'spawn',z:2,name:'Người Giữ Lửa',col:'#ff8a5c'},
  {x:9320,y:1100,type:'spawn',z:3,name:'Người Giữ Lửa',col:'#ff8a5c'},
  {x:12320,y:1100,type:'spawn',z:4,name:'Người Giữ Lửa',col:'#ff8a5c'},
- {x:15320,y:1100,type:'spawn',z:5,name:'Người Giữ Lửa',col:'#ff8a5c'}
+ {x:15320,y:1100,type:'spawn',z:5,name:'Người Giữ Lửa',col:'#ff8a5c'},
+ {x:18320,y:820,type:'quest',z:6,name:'Nhà Tiên Tri Vũ Trụ',col:'#ffc93c'},
+ {x:18320,y:1380,type:'shop',z:6,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'},
+ {x:18320,y:1100,type:'spawn',z:6,name:'Người Giữ Lửa',col:'#ff8a5c'}
 ];
 const SPAWN={x:450,y:1100};
 
@@ -66,10 +73,15 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const num = (v, lo, hi, def) => (typeof v === 'number' && Number.isFinite(v)) ? clamp(v, lo, hi) : def;
 
+/* ---------- Sàn đấu: solo 1v1, đánh nhau được cả ở máy chủ PvE ---------- */
+const ARENA = ZONES.find(z => z.arena);
+function inArenaS(p) { return !!ARENA && p.x > ARENA.x + 20 && p.x < ARENA.x + ARENA.w - 20 && p.y > ARENA.y + 20 && p.y < ARENA.y + ARENA.h - 20; }
+
 /* ---------- Quái ---------- */
 function safeSpot(x, y, z) {
   if (NPCS.some(n => n.z === z.id && Math.hypot(n.x - x, n.y - y) < 650)) return false;
   if (z.id === 0 && Math.hypot(x - SPAWN.x, y - SPAWN.y) < 1100) return false;
+  if (z.id === 0 && Math.hypot(x - 1070, y - 1960) < 450) return false;
   if (Math.hypot(x - z.x, y - 1100) < 750 || Math.hypot(x - (z.x + z.w), y - 1100) < 750) return false;
   return true;
 }
@@ -87,7 +99,7 @@ function makeEnemy(z, boss) {
 }
 function makeEnemies() {
   const list = [];
-  ZONES.forEach(z => { for (let i = 0; i < 18; i++) list.push(makeEnemy(z, false)); list.push(makeEnemy(z, true)); });
+  ZONES.forEach(z => { if (z.arena) return; for (let i = 0; i < 18; i++) list.push(makeEnemy(z, false)); list.push(makeEnemy(z, true)); });
   return list;
 }
 
@@ -305,9 +317,11 @@ function onMessage(c, m) {
       return;
     }
     case 'pvp': {
-      const room = c.room; if (!room || !room.pvp) return;
+      const room = c.room; if (!room) return;
       const to = room.players.get(m.to | 0);
       if (!to || to.id === c.id) return;
+      const duel = inArenaS(c) && inArenaS(to) && [...room.players.values()].filter(inArenaS).length <= 2;
+      if (!room.pvp && !duel) return;
       if (Math.hypot(c.x - to.x, c.y - to.y) > 1200) return;
       if (c.allies.has(to.id) || to.h) return; /* đã hòa: không đánh được nhau */
       sendTo(to, {
@@ -323,7 +337,7 @@ function onMessage(c, m) {
       const prev = room.lbData.get(c.uid), now = Date.now();
       const z = m.z == null ? (prev ? prev.z : 0) : Math.floor(num(m.z, 0, ZONES.length - 1, 0));
       room.lbData.set(c.uid, {
-        name: c.name, lvl: Math.floor(num(m.l, 1, 200, 1)), beli: Math.floor(num(m.b, 0, 1e12, 0)),
+        name: c.name, lvl: Math.floor(num(m.l, 1, 250, 1)), beli: Math.floor(num(m.b, 0, 1e12, 0)),
         rolls: Math.floor(num(m.r, 0, 1e7, 0)), z, seen: prev ? prev.seen : now, last: now, u: c.uid.slice(0, 8)
       });
       if (room.lbData.size > 400) {
@@ -365,8 +379,11 @@ function onMessage(c, m) {
     }
     case 'died': {
       const room = c.room; if (!room) return;
-      const killer = room.pvp ? room.players.get(m.by | 0) : null;
-      if (killer && killer.id !== c.id) {
+      const duel = inArenaS(c);
+      const killer = (room.pvp || duel) ? room.players.get(m.by | 0) : null;
+      if (duel && killer && killer.id !== c.id) {
+        broadcast(room, { t: 'feed', m: killer.name + ' thắng ' + c.name + ' ở sàn đấu.' });
+      } else if (killer && killer.id !== c.id) {
         broadcast(room, { t: 'feed', m: killer.name + ' đã hạ ' + c.name + '.' });
         sendTo(killer, { t: 'pk', xp: 30 * c.lvl, n: c.name });
       } else broadcast(room, { t: 'feed', m: c.name + ' đã ngã xuống.' });
