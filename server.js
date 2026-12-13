@@ -31,12 +31,12 @@ const ZONES=[
  {id:3,name:'Thiên Giới',rec:'Lv 40–75',x:9000,y:200,w:2200,h:1800,ground:'#1b2b5c',grid:'#9ec1ff',deco:'halo',
   mob:{name:'Thiên Binh Sa Ngã',hp:6500,dmg:95,spd:135,xp:720,beli:2.5,col:'#fff1b8',r:21},
   boss:{name:'Đại Thiên Sứ Sa Ngã',hp:196000,dmg:240,spd:115,xp:36000,beli:2.5,col:'#ffe27a',r:56},qn:12,qxp:20000,qb:6000},
- {id:4,name:'Hoang Mạc Tinh Vân',rec:'Lv 75–95',x:12000,y:200,w:2200,h:1800,ground:'#0f2e2b',grid:'#35e0c0',deco:'crystal',
-  mob:{name:'Hộ Vệ Pha Lê',hp:12000,dmg:130,spd:140,xp:1800,beli:2.5,col:'#7ff5d4',r:21},
-  boss:{name:'Thần Pha Lê Cổ Đại',hp:300000,dmg:330,spd:120,xp:70000,beli:2.5,col:'#2ee6c8',r:58,spec:'crystal'},qn:13,qxp:40000,qb:12000},
- {id:5,name:'Cõi Hư Vô',rec:'Lv 95–120',x:15000,y:200,w:2200,h:1800,ground:'#120a22',grid:'#8c3dff',deco:'void',
-  mob:{name:'Bóng Hư Vô',hp:22000,dmg:180,spd:145,xp:3000,beli:2.5,col:'#b388ff',r:22},
-  boss:{name:'Chúa Tể Hư Vô',hp:420000,dmg:420,spd:125,xp:100000,beli:2.5,col:'#7c4dff',r:60,spec:'void'},qn:14,qxp:60000,qb:20000}
+ {id:4,name:'Cõi Hư Vô',rec:'Lv 75–120',x:12000,y:200,w:2200,h:1800,ground:'#120a22',grid:'#8c3dff',deco:'void',
+  mob:{name:'Bóng Hư Vô',hp:15000,dmg:150,spd:140,xp:2200,beli:2.5,col:'#b388ff',r:22},
+  boss:{name:'Chúa Tể Hư Vô',hp:380000,dmg:380,spd:125,xp:85000,beli:2.5,col:'#7c4dff',r:60,spec:'void'},qn:14,qxp:50000,qb:18000},
+ {id:5,name:'Hoang Mạc Tinh Vân',rec:'Lv 120–200',x:15000,y:200,w:2200,h:1800,ground:'#0f2e2b',grid:'#35e0c0',deco:'crystal',
+  mob:{name:'Hộ Vệ Pha Lê',hp:40000,dmg:380,spd:150,xp:7000,beli:2.5,col:'#7ff5d4',r:21},
+  boss:{name:'Thần Pha Lê Cổ Đại',hp:900000,dmg:800,spd:125,xp:250000,beli:2.5,col:'#2ee6c8',r:58,spec:'crystal'},qn:15,qxp:180000,qb:60000}
 ];
 const BRIDGES=[{x:2310,y:1040,w:800,h:120},{x:5240,y:1040,w:800,h:120},{x:8160,y:1040,w:880,h:120},{x:11160,y:1040,w:880,h:120},{x:14160,y:1040,w:880,h:120}];
 const NPCS=[
@@ -49,10 +49,16 @@ const NPCS=[
  {x:7960,y:1360,type:'gate',z:2,name:'Thiên Sứ Gác Cổng',col:'#fff1b8'},
  {x:9320,y:820,type:'quest',z:3,name:'Sứ Giả Thiên Giới',col:'#ffc93c'},
  {x:9320,y:1380,type:'shop',z:3,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'},
- {x:12320,y:820,type:'quest',z:4,name:'Nhà Thám Hiểm Pha Lê',col:'#ffc93c'},
+ {x:12320,y:820,type:'quest',z:4,name:'Hiền Giả Hư Vô',col:'#ffc93c'},
  {x:12320,y:1380,type:'shop',z:4,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'},
- {x:15320,y:820,type:'quest',z:5,name:'Hiền Giả Hư Vô',col:'#ffc93c'},
- {x:15320,y:1380,type:'shop',z:5,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'}
+ {x:15320,y:820,type:'quest',z:5,name:'Nhà Thám Hiểm Pha Lê',col:'#ffc93c'},
+ {x:15320,y:1380,type:'shop',z:5,name:'Bà Cụ Mũi Tên',col:'#2ee6d6'},
+ {x:700,y:1100,type:'spawn',z:0,name:'Người Giữ Lửa',col:'#ff8a5c'},
+ {x:3400,y:1100,type:'spawn',z:1,name:'Người Giữ Lửa',col:'#ff8a5c'},
+ {x:6320,y:1100,type:'spawn',z:2,name:'Người Giữ Lửa',col:'#ff8a5c'},
+ {x:9320,y:1100,type:'spawn',z:3,name:'Người Giữ Lửa',col:'#ff8a5c'},
+ {x:12320,y:1100,type:'spawn',z:4,name:'Người Giữ Lửa',col:'#ff8a5c'},
+ {x:15320,y:1100,type:'spawn',z:5,name:'Người Giữ Lửa',col:'#ff8a5c'}
 ];
 const SPAWN={x:450,y:1100};
 
@@ -244,7 +250,7 @@ function enterRoom(c, room, m) {
   broadcast(room, { t: 'feed', m: c.name + ' đã vào máy chủ.' }, c.id);
 }
 
-const FX_KINDS = new Set(['beam', 'ring', 'shot', 'rush', 'fist', 'tree', 'bloom', 'grove', 'cage', 'gate', 'blink', 'board', 'rook', 'bishop']);
+const FX_KINDS = new Set(['beam', 'ring', 'shot', 'rush', 'fist', 'tree', 'bloom', 'grove', 'cage', 'gate', 'blink', 'board', 'rook', 'bishop', 'rubtwist', 'rubcubes', 'rubsolve']);
 
 function onMessage(c, m) {
   switch (m.t) {
@@ -317,7 +323,7 @@ function onMessage(c, m) {
       const prev = room.lbData.get(c.uid), now = Date.now();
       const z = m.z == null ? (prev ? prev.z : 0) : Math.floor(num(m.z, 0, ZONES.length - 1, 0));
       room.lbData.set(c.uid, {
-        name: c.name, lvl: Math.floor(num(m.l, 1, 120, 1)), beli: Math.floor(num(m.b, 0, 1e12, 0)),
+        name: c.name, lvl: Math.floor(num(m.l, 1, 200, 1)), beli: Math.floor(num(m.b, 0, 1e12, 0)),
         rolls: Math.floor(num(m.r, 0, 1e7, 0)), z, seen: prev ? prev.seen : now, last: now, u: c.uid.slice(0, 8)
       });
       if (room.lbData.size > 400) {
